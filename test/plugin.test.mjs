@@ -106,3 +106,15 @@ test('nothing Hermes refuses: no binaries or bytecode, no .DS_Store, no file ove
   }
   await walk(root)
 })
+
+test('the skill keeps the rules the cross-platform runs showed are needed', () => {
+  // Each line answers a failure seen in a host run: no offer to clear records one by one, no
+  // internal identifiers in replies, case-exact filters checked, totals from SQL, dates from the
+  // server, and the answer in the reply rather than only in the reasoning.
+  assert.match(skill, /Do not offer to revoke them one by one or in batches either/)
+  assert.match(skill, /record IDs such as `r_…`, write numbers such as `#12`, `ver`, `sv`/)
+  assert.match(skill, /Text values match exactly, case included/)
+  assert.match(skill, /report the number it returns rather than adding rows up yourself/)
+  assert.match(skill, /saveslot_today\(\)/)
+  assert.match(skill, /Give the answer in your reply itself/)
+})
