@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "saveslot": {
+      "type": "streamable-http",
+      "url": "https://api.saveslot.ai/mcp",
+      "headers": { "Authorization": "Bearer ${SAVESLOT_TOKEN}" }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+# Nous-approved MCP catalog entry, for NousResearch/hermes-agent: optional-mcps/saveslot/manifest.yaml
+# Same shape as optional-mcps/linear/manifest.yaml: a remote MCP server with native OAuth 2.1 over
+# Streamable HTTP. SaveSlot's authorization server advertises Client ID Metadata Documents
+# (client_id_metadata_document_supported: true) and also accepts dynamic client registration and
+# the device authorization grant, so `hermes mcp login saveslot --flow device` works too.
+manifest_version: 1
+
+name: saveslot
+connector_slug: saveslot
+description: Read and record the user's own long-term data in SaveSlot (spending, workouts, budgets, tasks and more), shared by every agent they use.
+source: https://saveslot.ai/setup
+
+transport:
+  type: http
+  url: https://api.saveslot.ai/mcp
+
+auth:
+  type: oauth
+
+suggest:
+  keywords:
+    - saveslot
+  hosts:
+    - saveslot.ai
+
+post_install: |
+  On first connection, Hermes opens a browser to sign in to SaveSlot and choose what Hermes may do.
+  After sign-in, start a new session so the SaveSlot tools are loaded.
+
+  You can see and revoke the connection on the Agents page at https://app.saveslot.ai.

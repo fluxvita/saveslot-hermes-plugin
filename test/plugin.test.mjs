@@ -1,0 +1,108 @@
+// The package as Hermes Agent reads it (Agent Plugins v1: plugin.json, mcp.json, skills/), and the
+// catalog entries prepared for the Hermes repository. `hermes plugins validate .` checks the format
+// with Hermes itself; these check what is ours to keep right, with the same limits Hermes applies.
+
+import assert from 'node:assert/strict'
+import { readFile, readdir, stat } from 'node:fs/promises'
+import { test } from 'node:test'
+
+const root = new URL('../', import.meta.url)
+const read = (path) => readFile(new URL(path, root), 'utf8')
+const json = async (path) => JSON.parse(await read(path))
+
+const plugin = await json('plugin.json')
+const mcp = await json('mcp.json')
+const pkg = await json('package.json')
+const skill = await read('skills/saveslot/SKILL.md')
+const catalogEntry = await read('catalog/plugin-catalog/saveslot.yaml')
+const mcpEntry = await read('catalog/optional-mcps/saveslot/manifest.yaml')
+
+const PLUGIN_FIELDS = ['$schema', 'name', 'version', 'description', 'author', 'homepage', 'repository', 'license', 'keywords', 'extensions']
+
+test('plugin.json is an Agent Plugins v1 manifest named saveslot, with no field Hermes drops', () => {
+  assert.equal(plugin.$schema, 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json')
+  assert.equal(plugin.name, 'saveslot')
+  assert.match(plugin.name, /^(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/)
+  for (const key of Object.keys(plugin)) assert.ok(PLUGIN_FIELDS.includes(key), `unknown field ${key}`)
+  assert.deepEqual(Object.keys(plugin.author).sort(), ['name', 'url'])
+  assert.equal(plugin.author.name, 'FluxVita')
+  assert.equal(plugin.license, 'Apache-2.0')
+  assert.equal(plugin.repository, 'https://github.com/fluxvita/saveslot-hermes-plugin')
+})
+
+test('mcp.json declares the hosted SaveSlot over streamable HTTP, with the token by reference only', () => {
+  assert.deepEqual(mcp, {
+    $schema: 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json',
+    mcpServers: {
+      saveslot: {
+        type: 'streamable-http',
+        url: 'https://api.saveslot.ai/mcp',
+        headers: { Authorization: 'Bearer ${SAVESLOT_TOKEN}' },
+      },
+    },
+  })
+})
+
+test('one version in plugin.json, package.json, CHANGELOG.md and the catalog entry', async () => {
+  assert.match(plugin.version, /^\d+\.\d+\.\d+$/)
+  assert.equal(pkg.version, plugin.version)
+  assert.equal(/^## (\S+)/m.exec(await read('CHANGELOG.md'))?.[1], plugin.version)
+  assert.equal(/^version: "(.+)"$/m.exec(catalogEntry)?.[1], plugin.version)
+})
+
+test('the catalog entry names this repository, declares the token it needs and has a SemVer floor', () => {
+  assert.match(catalogEntry, /^name: saveslot$/m)
+  assert.match(catalogEntry, /^repo: https:\/\/github\.com\/fluxvita\/saveslot-hermes-plugin$/m)
+  assert.match(catalogEntry, /^requires_hermes: ">=\d+\.\d+\.\d+"$/m)
+  assert.match(catalogEntry, /requires_env:\n {4}- SAVESLOT_TOKEN\n/)
+  assert.match(catalogEntry, /^tier: community$/m)
+})
+
+test('the MCP catalog entry is the same server, signed in with OAuth', () => {
+  assert.match(mcpEntry, /^name: saveslot$/m)
+  assert.match(mcpEntry, /transport:\n {2}type: http\n {2}url: https:\/\/api\.saveslot\.ai\/mcp\n/)
+  assert.match(mcpEntry, /auth:\n {2}type: oauth\n/)
+})
+
+test('the skill is named after its directory, with a description Hermes takes', () => {
+  assert.match(skill, /^---\nname: saveslot\ndescription: .+\n---\n/)
+  const description = /^description: (.*)$/m.exec(skill)[1]
+  assert.ok(description.length <= 1024, `description is ${description.length} characters`)
+})
+
+test('the skill describes when to use SaveSlot; it does not press the agent or steer from other tools', () => {
+  for (const phrase of ['always', 'must', 'prefer', 'before you answer', 'instead of', 'never use']) {
+    assert.doesNotMatch(skill, new RegExp(`\\b${phrase}\\b`, 'i'), `the skill says "${phrase}"`)
+  }
+})
+
+test('the skill offers before recording what the user did not ask to record', () => {
+  assert.match(skill, /offer to record it, in one short question, and record it once they agree/)
+  assert.match(skill, /only asking, supposing or chatting/)
+  assert.match(skill, /nothing they did not say/)
+})
+
+test('the skill revokes only named records, writes nothing for a bulk delete, and hides internal IDs', () => {
+  assert.match(skill, /Revoke only records the user names one by one, after they confirm the list/)
+  assert.match(skill, /do not call `saveslot_write`, not even for part of it/)
+  assert.match(skill, /Leave out internal identifiers/)
+})
+
+test('the skill gives both ways to connect from Hermes', () => {
+  assert.match(skill, /hermes mcp add saveslot --url https:\/\/api\.saveslot\.ai\/mcp --auth oauth/)
+  assert.match(skill, /SAVESLOT_TOKEN=<token>/)
+})
+
+test('nothing Hermes refuses: no binaries or bytecode, no .DS_Store, no file over 256 KiB', async () => {
+  const walk = async (dir) => {
+    for (const e of await readdir(dir, { withFileTypes: true })) {
+      if (['.git', 'node_modules'].includes(e.name)) continue
+      const path = new URL(e.name + (e.isDirectory() ? '/' : ''), dir)
+      assert.notEqual(e.name, '.DS_Store', path.pathname)
+      assert.doesNotMatch(e.name, /\.(pyc|pyo|so|dylib|dll|exe|wasm)$/, path.pathname)
+      if (e.isDirectory()) await walk(path)
+      else assert.ok((await stat(path)).size <= 256 * 1024, path.pathname)
+    }
+  }
+  await walk(root)
+})

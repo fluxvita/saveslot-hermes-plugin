@@ -1,0 +1,18 @@
+{
+  "name": "saveslot-hermes-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Development scripts for the SaveSlot plugin for Hermes Agent. The plugin itself is the files Hermes reads: plugin.json, mcp.json and skills/.",
+  "license": "Apache-2.0",
+  "author": "FluxVita",
+  "type": "module",
+  "engines": {
+    "node": ">=24.22.1"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "title": "node scripts/check-title.mjs",
+    "dco": "node scripts/check-dco.mjs",
+    "check": "npm test"
+  }
+}
