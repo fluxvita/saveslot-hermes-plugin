@@ -9,7 +9,7 @@
 - SaveSlot MCP 服务器（`https://api.saveslot.ai/mcp`，streamable HTTP），工具名为 `mcp__saveslot__saveslot_*`；
 - `saveslot:saveslot` 技能，告诉 Agent 什么时候适合用 SaveSlot、什么时候读、什么时候先问再记。
 
-这是 FluxVita（SaveSlot 的运营方）做的社区插件，不是 Nous Research 官方出品，也未经其背书。
+这是 Fluxvita Corporation（SaveSlot 的运营方）做的社区插件，不是 Nous Research 官方出品，也未经其背书。
 
 ## 安装
 

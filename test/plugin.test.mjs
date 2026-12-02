@@ -25,7 +25,7 @@ test('plugin.json is an Agent Plugins v1 manifest named saveslot, with no field 
   assert.match(plugin.name, /^(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/)
   for (const key of Object.keys(plugin)) assert.ok(PLUGIN_FIELDS.includes(key), `unknown field ${key}`)
   assert.deepEqual(Object.keys(plugin.author).sort(), ['name', 'url'])
-  assert.equal(plugin.author.name, 'FluxVita')
+  assert.equal(plugin.author.name, 'Fluxvita Corporation')
   assert.equal(plugin.license, 'Apache-2.0')
   assert.equal(plugin.repository, 'https://github.com/fluxvita/saveslot-hermes-plugin')
 })
