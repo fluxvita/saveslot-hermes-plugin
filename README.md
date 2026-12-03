@@ -31,7 +31,7 @@ The plugin is an [Agent Plugins v1](https://agent-plugins.org) package, which He
 
 You need a SaveSlot account: create one free at https://saveslot.ai when you sign in.
 
-This is a community plugin by Fluxvita Corporation, which runs SaveSlot. It is not made or endorsed by Nous Research.
+This is a community plugin by FluxVita Corporation, which runs SaveSlot. It is not made or endorsed by Nous Research.
 
 ## Install
 
