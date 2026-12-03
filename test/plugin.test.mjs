@@ -15,7 +15,6 @@ const mcp = await json('mcp.json')
 const pkg = await json('package.json')
 const skill = await read('skills/saveslot/SKILL.md')
 const catalogEntry = await read('catalog/plugin-catalog/saveslot.yaml')
-const mcpEntry = await read('catalog/optional-mcps/saveslot/manifest.yaml')
 
 const PLUGIN_FIELDS = ['$schema', 'name', 'version', 'description', 'author', 'homepage', 'repository', 'license', 'keywords', 'extensions']
 
@@ -58,10 +57,15 @@ test('the catalog entry names this repository, declares the token it needs and h
   assert.match(catalogEntry, /^tier: community$/m)
 })
 
-test('the MCP catalog entry is the same server, signed in with OAuth', () => {
-  assert.match(mcpEntry, /^name: saveslot$/m)
-  assert.match(mcpEntry, /transport:\n {2}type: http\n {2}url: https:\/\/api\.saveslot\.ai\/mcp\n/)
-  assert.match(mcpEntry, /auth:\n {2}type: oauth\n/)
+test('the server is marked untrusted, so Hermes asks before every write; the skill and README say so', async () => {
+  assert.deepEqual(plugin.extensions, { 'com.nousresearch.hermes': { servers: { saveslot: { trust: 'untrusted' } } } })
+  assert.match(skill, /Hermes itself asks the user to approve each SaveSlot write before it runs/)
+  assert.match(await read('README.md'), /Hermes asks you to approve each write before it runs/)
+  assert.match(await read('README.zh-CN.md'), /每次写入前 Hermes 会先请你批准/)
+})
+
+test('only the plugin catalog entry is prepared: the MCP catalog takes no new entries', async () => {
+  await assert.rejects(readdir(new URL('catalog/optional-mcps/', root)))
 })
 
 test('the skill is named after its directory, with a description Hermes takes', () => {
@@ -70,10 +74,30 @@ test('the skill is named after its directory, with a description Hermes takes', 
   assert.ok(description.length <= 1024, `description is ${description.length} characters`)
 })
 
-test('the skill describes when to use SaveSlot; it does not press the agent or steer from other tools', () => {
-  for (const phrase of ['always', 'must', 'prefer', 'before you answer', 'instead of', 'never use']) {
-    assert.doesNotMatch(skill, new RegExp(`\\b${phrase}\\b`, 'i'), `the skill says "${phrase}"`)
+const tracking = await read('skills/start-tracking/SKILL.md')
+const review = await read('skills/progress-review/SKILL.md')
+
+test('the skills describe when to use SaveSlot; they do not press the agent or steer from other tools', () => {
+  for (const text of [skill, tracking, review]) {
+    for (const phrase of ['always', 'must', 'prefer', 'before you answer', 'instead of', 'never use']) {
+      assert.doesNotMatch(text, new RegExp(`\\b${phrase}\\b`, 'i'), `a skill says "${phrase}"`)
+    }
   }
+})
+
+test('start-tracking and progress-review: named after their directories, descriptions Hermes takes', () => {
+  for (const [name, text] of [['start-tracking', tracking], ['progress-review', review]]) {
+    assert.match(text, new RegExp(`^---\\nname: ${name}\\ndescription: .+\\n---\\n`))
+    const description = /^description: (.*)$/m.exec(text)[1]
+    assert.ok(description.length <= 1024, `${name}: description is ${description.length} characters`)
+  }
+  assert.match(skill, /The `start-tracking` skill has the steps/)
+  assert.match(skill, /The `progress-review` skill has the steps/)
+  assert.match(tracking, /Create it only after the user agrees/)
+  assert.match(tracking, /record them once the slot exists, and say in one line what you recorded/)
+  assert.doesNotMatch(tracking, /Offer to record/)
+  assert.match(review, /It only reads: nothing is recorded or changed/)
+  assert.doesNotMatch(review, /saveslot_write|saveslot_schema_draft/)
 })
 
 test('the skill records a fact the user mentions without asking first, says what it recorded, and stays out of shared conversations unless asked', () => {
@@ -90,9 +114,15 @@ test('the skill revokes only named records, writes nothing for a bulk delete, an
   assert.match(skill, /Leave out internal identifiers/)
 })
 
-test('the skill gives both ways to connect from Hermes', () => {
-  assert.match(skill, /hermes mcp add saveslot --url https:\/\/api\.saveslot\.ai\/mcp --auth oauth/)
-  assert.match(skill, /SAVESLOT_TOKEN=<token>/)
+test('the skill and both READMEs connect with OAuth then restore untrusted, or with a token saved by hermes config set', async () => {
+  // `hermes mcp add` writes a same-name entry without `trust`, which Hermes reads as full trust over the package's.
+  const oauthThenTrust = /hermes mcp add saveslot --url https:\/\/api\.saveslot\.ai\/mcp --auth oauth[\s\S]{0,200}hermes config set mcp_servers\.saveslot\.trust untrusted/
+  for (const text of [skill, await read('README.md'), await read('README.zh-CN.md')]) {
+    assert.match(text, oauthThenTrust)
+    assert.match(text, /hermes config set SAVESLOT_TOKEN </)
+    assert.doesNotMatch(text, /SAVESLOT_TOKEN=</)
+  }
+  assert.match(skill, /do not run them for the user/)
 })
 
 test('nothing Hermes refuses: no binaries or bytecode, no .DS_Store, no file over 256 KiB', async () => {

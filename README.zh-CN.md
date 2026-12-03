@@ -4,10 +4,32 @@
 
 把 [Hermes Agent](https://hermes-agent.nousresearch.com) 接到 [SaveSlot](https://saveslot.ai)：用户长期记录的开销、运动、预算、进度以及其他自己在追踪的东西，所有 Agent 共用一份，每个值都带来源和历史。在 Hermes、Claude、ChatGPT、Codex 或其他已连接的 Agent 里记下的内容，下一个 Agent 都能据此回答。
 
+用平常说话的方式问自己的数字和进度、根据自己的数据做回顾和计划、记下做过的事、开始记录一类新的事。
+
+## 能做什么
+
+- 问自己的记录：「这个月吃饭花了多少？」「我上次跑步是哪天？」
+- 根据记录做回顾或计划：对照预算的月度开销回顾、根据上个月训练排的训练计划。
+- 说一句发生了什么，就能记下、更正或撤销一条记录。
+- 开始记录新的事：Hermes 先拟好表和字段，你同意了再建。
+
+示例提问：
+
+- 「这个月在外面吃饭花了多少？和上个月比呢？」
+- 「今天深蹲 5×5，80 公斤。」
+- 「给我做个这周的训练回顾。」
+- 「我想开始记血压。」
+- 「昨天午饭记的 38 不对，是 42。」
+
+## 插件加了什么
+
 插件是 [Agent Plugins v1](https://agent-plugins.org) 格式的包，Hermes 按普通插件安装。它添加：
 
 - SaveSlot MCP 服务器（`https://api.saveslot.ai/mcp`，streamable HTTP），工具名为 `mcp__saveslot__saveslot_*`；
-- `saveslot:saveslot` 技能，告诉 Agent 什么时候适合用 SaveSlot、什么时候读、什么时候先问再记。
+- `saveslot:saveslot` 技能，告诉 Agent 什么时候适合用 SaveSlot、什么时候读、什么时候记；
+- `saveslot:start-tracking` 技能，经你同意后开始记录一类新的事；`saveslot:progress-review` 技能，根据你的记录做回顾或计划，只读不改。
+
+需要一个 SaveSlot 账号，登录时可在 https://saveslot.ai 免费注册。
 
 这是 Fluxvita Corporation（SaveSlot 的运营方）做的社区插件，不是 Nous Research 官方出品，也未经其背书。
 
@@ -27,28 +49,31 @@ Hermes 会提示来源不在它的插件目录里：插件暂未上架。可移�
 
 ```sh
 hermes mcp add saveslot --url https://api.saveslot.ai/mcp --auth oauth
+hermes config set mcp_servers.saveslot.trust untrusted
 ```
 
-浏览器会打开页面，登录 SaveSlot（没有账号可免费注册）并选择允许 Hermes 做什么。登录状态由 Hermes 保存和续期。你的 `mcp_servers.saveslot` 条目会取代插件包里的服务器，技能保留。浏览器在另一台设备上时，用 `hermes mcp login saveslot --flow device`，在任意设备上输入它显示的代码。
+浏览器会打开页面，登录 SaveSlot（没有账号可免费注册）并选择允许 Hermes 做什么。登录状态由 Hermes 保存和续期。你的 `mcp_servers.saveslot` 条目会取代插件包里的服务器，连同包里的 `trust: untrusted` 一起被取代；第二条命令把它加回来，Hermes 每次写入前仍会先问你。技能保留。浏览器在另一台设备上时，用 `hermes mcp login saveslot --flow device`，在任意设备上输入它显示的代码。
 
 **或者用令牌**：网关或没有浏览器的机器，用 SaveSlot 命令行签发令牌：
 
 ```sh
-npm install -g @fluxvita/saveslot
+npm install -g @fluxvita/saveslot@0.2.2
 saveslot login --profile cloud
 saveslot connect http --profile cloud --name "Hermes Agent"
 ```
 
-把打印出的令牌写进 `~/.hermes/.env`（或当前 profile 的 `.env`），一行 `SAVESLOT_TOKEN=<令牌>`。插件包里的服务器会把它作为 Bearer 请求头发出，只发给 `api.saveslot.ai`。令牌可以读、记录和建表；只想让 Hermes 读，在 `connect` 命令后加 `--scope read`。
+用 `hermes config set SAVESLOT_TOKEN <令牌>` 把打印出的令牌存进当前 profile。插件包里的服务器会把它作为 Bearer 请求头发出，只发给 `api.saveslot.ai`。令牌可以读、记录和建表；只想让 Hermes 读，在 `connect` 命令后加 `--scope read`。
 
 然后开一个新会话，问问「这个月吃饭花了多少钱？」。在 https://app.saveslot.ai 的 Agents 页面可以查看和撤销这个连接。
 
 ## Agent 会怎么用
 
 - **读**：你问自己的数字、进度或过去，或者要基于这些数据做计划、总结时，读取你的记录。
-- **记**：你让它记录或更正时照做。你顺口提到一条属于已有表的新数据时，它不先问，直接记下，并用一句话告诉你记了什么，你可以让它改或撤销。
+- **记**：你让它记录或更正的，以及你顺口提到、属于已有表的新数据，它都会记。每次写入前 Hermes 会先请你批准：仅这一次、本次会话或总是允许。无人值守的场景（定时任务、没人确认的网关）写入会被拒绝。回复里会用一句话说明记了什么，你可以让它改或撤销。
 - **群聊**：在群聊等别人也能看到回复的地方，只有你在那里要求时它才用 SaveSlot。
-- **不记**：你只是在问、假设或闲聊的内容，以及它推断出来而你没说的内容，都不记。不做批量删除。
+- **不记**：你只是在问、假设或闲聊的内容，以及它推断出来而你没说的内容，都不记。
+- **建表**：只有你同意它拟好的表，才会新建。
+- 没有批量删除：它只撤销你点名的记录。要清空一张表或整个账号，去 https://app.saveslot.ai 。
 
 ## 更新或卸载
 
@@ -61,7 +86,7 @@ hermes plugins remove saveslot
 
 ## 排错
 
-- **提示 `${SAVESLOT_TOKEN} in url/headers is not set`**：两种连接方式都没配。用 OAuth 添加服务器，或在 profile 的 `.env` 里写 `SAVESLOT_TOKEN`，然后开新会话。
+- **提示 `${SAVESLOT_TOKEN} in url/headers is not set`**：两种连接方式都没配。用 OAuth 添加服务器，或用 `hermes config set` 存好 `SAVESLOT_TOKEN`，然后开新会话。
 - **调用报授权错误**：连接被撤销或已过期。OAuth：`hermes mcp reauth saveslot`；令牌：重新签发一个替换旧值。
 - **没有 `mcp__saveslot__` 工具**：看 `hermes plugins list` 里 `saveslot` 是否已启用，以及会话是否开了 `mcp` 工具集。
 
@@ -71,7 +96,10 @@ hermes plugins remove saveslot
 
 ## 隐私
 
-插件包里没有代码，也不存数据。只有 Agent 调用 SaveSlot 工具时，Hermes 才会带着你的令牌或 OAuth 登录请求 SaveSlot 服务器。见 https://saveslot.ai/privacy。
+插件包里没有代码，也不存数据。只有 Agent 调用 SaveSlot 工具时，Hermes 才会带着你的令牌或 OAuth 登录请求 SaveSlot 服务器。
+
+- 隐私政策：https://saveslot.ai/privacy
+- 服务条款：https://saveslot.ai/terms
 
 ## 开发
 
@@ -81,14 +109,11 @@ hermes plugins remove saveslot
 
 ### 目录上架
 
-`catalog/` 下是为 [hermes-agent](https://github.com/NousResearch/hermes-agent) 仓库准备的两份条目，都由维护者在那边提 PR：
-
-- `catalog/plugin-catalog/saveslot.yaml`：本插件包进插件目录（`hermes plugins install saveslot`）。需要本仓库公开，并把 `sha` 填成要上架的完整 commit；之后每次发版都要再提 PR 移动固定的 commit。
-- `catalog/optional-mcps/saveslot/manifest.yaml`：只把服务器放进 MCP 目录（`hermes mcp install saveslot`），用 OAuth 登录。
+`catalog/plugin-catalog/saveslot.yaml` 是本插件包在 [hermes-agent](https://github.com/NousResearch/hermes-agent) 插件目录里的条目（`hermes plugins install saveslot`）。由我们在那边提 PR，`sha` 填成要上架的 `main` 完整 commit；之后每次发版都再提 PR 移动固定的 commit，所以 `main` 不能强推。MCP 目录（`optional-mcps/`）已不收新条目。
 
 ## 支持
 
-support@saveslot.ai
+support@saveslot.ai ，或 https://saveslot.ai/support 。
 
 ## 许可证
 
