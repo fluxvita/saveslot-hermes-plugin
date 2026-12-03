@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "saveslot",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Connect Hermes Agent to SaveSlot: the user's long-term record of spending, workouts, budgets, progress and anything else they track, shared by every agent they use.",
   "author": { "name": "Fluxvita Corporation", "url": "https://saveslot.ai" },
   "homepage": "https://saveslot.ai",

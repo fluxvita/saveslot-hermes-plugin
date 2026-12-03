@@ -70,10 +70,30 @@ test('the skill is named after its directory, with a description Hermes takes', 
   assert.ok(description.length <= 1024, `description is ${description.length} characters`)
 })
 
-test('the skill describes when to use SaveSlot; it does not press the agent or steer from other tools', () => {
-  for (const phrase of ['always', 'must', 'prefer', 'before you answer', 'instead of', 'never use']) {
-    assert.doesNotMatch(skill, new RegExp(`\\b${phrase}\\b`, 'i'), `the skill says "${phrase}"`)
+const tracking = await read('skills/start-tracking/SKILL.md')
+const review = await read('skills/progress-review/SKILL.md')
+
+test('the skills describe when to use SaveSlot; they do not press the agent or steer from other tools', () => {
+  for (const text of [skill, tracking, review]) {
+    for (const phrase of ['always', 'must', 'prefer', 'before you answer', 'instead of', 'never use']) {
+      assert.doesNotMatch(text, new RegExp(`\\b${phrase}\\b`, 'i'), `a skill says "${phrase}"`)
+    }
   }
+})
+
+test('start-tracking and progress-review: named after their directories, descriptions Hermes takes', () => {
+  for (const [name, text] of [['start-tracking', tracking], ['progress-review', review]]) {
+    assert.match(text, new RegExp(`^---\\nname: ${name}\\ndescription: .+\\n---\\n`))
+    const description = /^description: (.*)$/m.exec(text)[1]
+    assert.ok(description.length <= 1024, `${name}: description is ${description.length} characters`)
+  }
+  assert.match(skill, /The `start-tracking` skill has the steps/)
+  assert.match(skill, /The `progress-review` skill has the steps/)
+  assert.match(tracking, /Create it only after the user agrees/)
+  assert.match(tracking, /record them once the slot exists, and say in one line what you recorded/)
+  assert.doesNotMatch(tracking, /Offer to record/)
+  assert.match(review, /It only reads: nothing is recorded or changed/)
+  assert.doesNotMatch(review, /saveslot_write|saveslot_schema_draft/)
 })
 
 test('the skill records a fact the user mentions without asking first, says what it recorded, and stays out of shared conversations unless asked', () => {

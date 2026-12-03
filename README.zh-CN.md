@@ -4,10 +4,32 @@
 
 把 [Hermes Agent](https://hermes-agent.nousresearch.com) 接到 [SaveSlot](https://saveslot.ai)：用户长期记录的开销、运动、预算、进度以及其他自己在追踪的东西，所有 Agent 共用一份，每个值都带来源和历史。在 Hermes、Claude、ChatGPT、Codex 或其他已连接的 Agent 里记下的内容，下一个 Agent 都能据此回答。
 
+用平常说话的方式问自己的数字和进度、根据自己的数据做回顾和计划、记下做过的事、开始记录一类新的事。
+
+## 能做什么
+
+- 问自己的记录：「这个月吃饭花了多少？」「我上次跑步是哪天？」
+- 根据记录做回顾或计划：对照预算的月度开销回顾、根据上个月训练排的训练计划。
+- 说一句发生了什么，就能记下、更正或撤销一条记录。
+- 开始记录新的事：Hermes 先拟好表和字段，你同意了再建。
+
+示例提问：
+
+- 「这个月在外面吃饭花了多少？和上个月比呢？」
+- 「今天深蹲 5×5，80 公斤。」
+- 「给我做个这周的训练回顾。」
+- 「我想开始记血压。」
+- 「昨天午饭记的 38 不对，是 42。」
+
+## 插件加了什么
+
 插件是 [Agent Plugins v1](https://agent-plugins.org) 格式的包，Hermes 按普通插件安装。它添加：
 
 - SaveSlot MCP 服务器（`https://api.saveslot.ai/mcp`，streamable HTTP），工具名为 `mcp__saveslot__saveslot_*`；
-- `saveslot:saveslot` 技能，告诉 Agent 什么时候适合用 SaveSlot、什么时候读、什么时候先问再记。
+- `saveslot:saveslot` 技能，告诉 Agent 什么时候适合用 SaveSlot、什么时候读、什么时候记；
+- `saveslot:start-tracking` 技能，经你同意后开始记录一类新的事；`saveslot:progress-review` 技能，根据你的记录做回顾或计划，只读不改。
+
+需要一个 SaveSlot 账号，登录时可在 https://saveslot.ai 免费注册。
 
 这是 Fluxvita Corporation（SaveSlot 的运营方）做的社区插件，不是 Nous Research 官方出品，也未经其背书。
 
@@ -48,7 +70,9 @@ saveslot connect http --profile cloud --name "Hermes Agent"
 - **读**：你问自己的数字、进度或过去，或者要基于这些数据做计划、总结时，读取你的记录。
 - **记**：你让它记录或更正时照做。你顺口提到一条属于已有表的新数据时，它不先问，直接记下，并用一句话告诉你记了什么，你可以让它改或撤销。
 - **群聊**：在群聊等别人也能看到回复的地方，只有你在那里要求时它才用 SaveSlot。
-- **不记**：你只是在问、假设或闲聊的内容，以及它推断出来而你没说的内容，都不记。不做批量删除。
+- **不记**：你只是在问、假设或闲聊的内容，以及它推断出来而你没说的内容，都不记。
+- **建表**：只有你同意它拟好的表，才会新建。
+- 没有批量删除：它只撤销你点名的记录。要清空一张表或整个账号，去 https://app.saveslot.ai 。
 
 ## 更新或卸载
 
@@ -71,7 +95,10 @@ hermes plugins remove saveslot
 
 ## 隐私
 
-插件包里没有代码，也不存数据。只有 Agent 调用 SaveSlot 工具时，Hermes 才会带着你的令牌或 OAuth 登录请求 SaveSlot 服务器。见 https://saveslot.ai/privacy。
+插件包里没有代码，也不存数据。只有 Agent 调用 SaveSlot 工具时，Hermes 才会带着你的令牌或 OAuth 登录请求 SaveSlot 服务器。
+
+- 隐私政策：https://saveslot.ai/privacy
+- 服务条款：https://saveslot.ai/terms
 
 ## 开发
 
@@ -88,7 +115,7 @@ hermes plugins remove saveslot
 
 ## 支持
 
-support@saveslot.ai
+support@saveslot.ai ，或 https://saveslot.ai/support 。
 
 ## 许可证
 

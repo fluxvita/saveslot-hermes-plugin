@@ -4,10 +4,32 @@
 
 Connects [Hermes Agent](https://hermes-agent.nousresearch.com) to [SaveSlot](https://saveslot.ai): the user's long-term record of spending, workouts, budgets, progress and anything else they track, shared by every agent they use, each value with its sources and history. What you record from Hermes, Claude, ChatGPT, Codex or any other connected agent, the next one can answer from.
 
+Ask about your own numbers and progress, get reviews and plans built on your own data, record what you did, and start tracking something new, all in plain language.
+
+## What you can do
+
+- Ask about your own records: "what did I spend on food this month?", "when did I last run?".
+- Get a review or a plan built on them: a monthly spending review against your budget, a training plan from last month's workouts.
+- Record, correct or undo entries by saying what happened.
+- Start tracking something new: Hermes drafts the tables and fields, and creates them once you agree.
+
+Example prompts:
+
+- "How much did I spend on eating out this month, and how does that compare with last month?"
+- "Did 5×5 squats at 80 kg today."
+- "Give me a weekly review of my training."
+- "I want to start tracking my blood pressure."
+- "The 38 for lunch yesterday was wrong, it was 42."
+
+## What the plugin adds
+
 The plugin is an [Agent Plugins v1](https://agent-plugins.org) package, which Hermes installs like any plugin. It adds:
 
 - the SaveSlot MCP server (`https://api.saveslot.ai/mcp`, streamable HTTP), whose tools appear as `mcp__saveslot__saveslot_*`;
-- a `saveslot:saveslot` skill that tells the agent when SaveSlot fits, when to read, and when to record.
+- a `saveslot:saveslot` skill that tells the agent when SaveSlot fits, when to read, and when to record;
+- a `saveslot:start-tracking` skill that sets up a new kind of record with your agreement, and a `saveslot:progress-review` skill that builds a review or plan on your records, only reading.
+
+You need a SaveSlot account: create one free at https://saveslot.ai when you sign in.
 
 This is a community plugin by Fluxvita Corporation, which runs SaveSlot. It is not made or endorsed by Nous Research.
 
@@ -48,7 +70,9 @@ Then start a new session and ask, for example, "what did I spend on food this mo
 - **Reads** your records when you ask about your own numbers, progress or past, or want a plan or summary built on them.
 - **Records** what you ask it to record or correct. When you mention a new fact that fits one of your tables, it records it without asking first and says in one line what it recorded, so you can have it changed or undone.
 - **In group chats** and anywhere else other people can read the replies, it uses SaveSlot only when you ask for it there.
-- **Never records** what you only ask about, suppose or chat about, or what it inferred and you did not say. It does not delete in bulk.
+- **Never records** what you only ask about, suppose or chat about, or what it inferred and you did not say.
+- **Creates new tables** only after you agree to the draft it shows you.
+- There is no bulk delete: it undoes only entries you name. To clear a table or your whole account, use https://app.saveslot.ai.
 
 ## Update or remove
 
@@ -71,7 +95,10 @@ Hermes Agent with portable package support (catalog floor 0.21.6). A SaveSlot ac
 
 ## Privacy
 
-The package holds no code and no data. Hermes calls the SaveSlot server only when the agent uses a SaveSlot tool, with your token or OAuth sign-in. See https://saveslot.ai/privacy.
+The package holds no code and no data. Hermes calls the SaveSlot server only when the agent uses a SaveSlot tool, with your token or OAuth sign-in.
+
+- Privacy policy: https://saveslot.ai/privacy
+- Terms: https://saveslot.ai/terms
 
 ## Development
 
@@ -88,7 +115,7 @@ A change users should receive bumps `version` in `plugin.json`, `package.json` a
 
 ## Support
 
-support@saveslot.ai
+support@saveslot.ai, or https://saveslot.ai/support.
 
 ## License
 
