@@ -9,7 +9,7 @@ The plugin is an [Agent Plugins v1](https://agent-plugins.org) package, which He
 - the SaveSlot MCP server (`https://api.saveslot.ai/mcp`, streamable HTTP), whose tools appear as `mcp__saveslot__saveslot_*`;
 - a `saveslot:saveslot` skill that tells the agent when SaveSlot fits, when to read, and when to record.
 
-This is a community plugin by FluxVita, which runs SaveSlot. It is not made or endorsed by Nous Research.
+This is a community plugin by Fluxvita Corporation, which runs SaveSlot. It is not made or endorsed by Nous Research.
 
 ## Install
 

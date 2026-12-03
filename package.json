@@ -4,7 +4,7 @@
   "private": true,
   "description": "Development scripts for the SaveSlot plugin for Hermes Agent. The plugin itself is the files Hermes reads: plugin.json, mcp.json and skills/.",
   "license": "Apache-2.0",
-  "author": "FluxVita",
+  "author": "Fluxvita Corporation",
   "type": "module",
   "engines": {
     "node": ">=24.22.1"
