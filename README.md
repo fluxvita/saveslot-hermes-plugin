@@ -7,7 +7,7 @@ Connects [Hermes Agent](https://hermes-agent.nousresearch.com) to [SaveSlot](htt
 The plugin is an [Agent Plugins v1](https://agent-plugins.org) package, which Hermes installs like any plugin. It adds:
 
 - the SaveSlot MCP server (`https://api.saveslot.ai/mcp`, streamable HTTP), whose tools appear as `mcp__saveslot__saveslot_*`;
-- a `saveslot:saveslot` skill that tells the agent when SaveSlot fits, when to read, and when to offer to record.
+- a `saveslot:saveslot` skill that tells the agent when SaveSlot fits, when to read, and when to record.
 
 This is a community plugin by FluxVita, which runs SaveSlot. It is not made or endorsed by Nous Research.
 
@@ -46,7 +46,8 @@ Then start a new session and ask, for example, "what did I spend on food this mo
 ## What the agent does with it
 
 - **Reads** your records when you ask about your own numbers, progress or past, or want a plan or summary built on them.
-- **Records** what you ask it to record or correct. When you mention a new fact that fits one of your tables without asking, it offers to record it and waits for your yes.
+- **Records** what you ask it to record or correct. When you mention a new fact that fits one of your tables, it records it without asking first and says in one line what it recorded, so you can have it changed or undone.
+- **In group chats** and anywhere else other people can read the replies, it uses SaveSlot only when you ask for it there.
 - **Never records** what you only ask about, suppose or chat about, or what it inferred and you did not say. It does not delete in bulk.
 
 ## Update or remove

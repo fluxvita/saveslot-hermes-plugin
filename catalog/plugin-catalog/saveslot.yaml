@@ -7,7 +7,7 @@ name: saveslot
 title: SaveSlot
 repo: https://github.com/fluxvita/saveslot-hermes-plugin
 sha: <40-hex commit sha>
-version: "0.1.0"
+version: "0.2.0"
 description: "The user's own long-term record in SaveSlot (spending, budgets, workouts, measurements, tasks and anything else they track), shared by every agent they use, each value with its sources and history. Hermes reads it to answer questions about the user's own numbers and past, records or corrects what the user asks it to, and drafts new tables only after the user agrees, through SaveSlot's hosted MCP server (Streamable HTTP at https://api.saveslot.ai/mcp). Bundles one skill on when SaveSlot fits and when to offer before recording. Agent Plugins v1 package (plugin.json + mcp.json + skills/), configuration only. Disclosure: hosted-only connector with no local code; every tool call goes to api.saveslot.ai, authenticated with your SAVESLOT_TOKEN (a per-connection token issued by `saveslot connect http`, sent as a bearer header only to that host), or with an OAuth sign-in if you add the server with `hermes mcp add saveslot --auth oauth`. Writes keep every earlier value in the record's history; there is no bulk delete. The tool set is served by the remote server at runtime and is not covered by the pinned sha."
 maintainer: FluxVita
 tier: community
