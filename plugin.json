@@ -3,9 +3,27 @@
   "name": "saveslot",
   "version": "0.3.0",
   "description": "Connect Hermes Agent to SaveSlot: the user's long-term record of spending, workouts, budgets, progress and anything else they track, shared by every agent they use.",
-  "author": { "name": "Fluxvita Corporation", "url": "https://saveslot.ai" },
+  "author": {
+    "name": "Fluxvita Corporation",
+    "url": "https://saveslot.ai"
+  },
   "homepage": "https://saveslot.ai",
   "repository": "https://github.com/fluxvita/saveslot-hermes-plugin",
   "license": "Apache-2.0",
-  "keywords": ["saveslot", "mcp", "personal-data", "memory", "tracking"]
+  "keywords": [
+    "saveslot",
+    "mcp",
+    "personal-data",
+    "memory",
+    "tracking"
+  ],
+  "extensions": {
+    "com.nousresearch.hermes": {
+      "servers": {
+        "saveslot": {
+          "trust": "untrusted"
+        }
+      }
+    }
+  }
 }
