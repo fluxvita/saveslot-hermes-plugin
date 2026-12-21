@@ -1,5 +1,8 @@
 # SaveSlot for Hermes Agent
 
+> [!WARNING]
+> This plugin is no longer maintained, and it has been withdrawn from the Hermes plugin catalog ([NousResearch/hermes-agent#173938](https://github.com/NousResearch/hermes-agent/pull/173938)). This repository is archived and kept read-only.
+
 [中文](README.zh-CN.md)
 
 Connects [Hermes Agent](https://hermes-agent.nousresearch.com) to [SaveSlot](https://saveslot.ai): the user's long-term record of spending, workouts, budgets, progress and anything else they track, shared by every agent they use, each value with its sources and history. What you record from Hermes, Claude, ChatGPT, Codex or any other connected agent, the next one can answer from.
