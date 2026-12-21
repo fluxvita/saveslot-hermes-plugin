@@ -1,5 +1,8 @@
 # SaveSlot for Hermes Agent
 
+> [!WARNING]
+> 这个插件已不再维护，并已从 Hermes 插件目录下架（[NousResearch/hermes-agent#173938](https://github.com/NousResearch/hermes-agent/pull/173938)）。本仓库已归档，只读保留。
+
 [English](README.md)
 
 把 [Hermes Agent](https://hermes-agent.nousresearch.com) 接到 [SaveSlot](https://saveslot.ai)：用户长期记录的开销、运动、预算、进度以及其他自己在追踪的东西，所有 Agent 共用一份，每个值都带来源和历史。在 Hermes、Claude、ChatGPT、Codex 或其他已连接的 Agent 里记下的内容，下一个 Agent 都能据此回答。
