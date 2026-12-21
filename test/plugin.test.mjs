@@ -75,6 +75,7 @@ test('the skill is named after its directory, with a description Hermes takes', 
 })
 
 const tracking = await read('skills/start-tracking/SKILL.md')
+const readmes = { 'README.md': await read('README.md'), 'README.zh-CN.md': await read('README.zh-CN.md') }
 const review = await read('skills/progress-review/SKILL.md')
 
 test('the skills describe when to use SaveSlot; they do not press the agent or steer from other tools', () => {
@@ -203,4 +204,32 @@ test('the READMEs install the current SaveSlot command line, and name the consol
     assert.match(text, /saveslot connection list/)
   }
   assert.match(skill, /My agents page/)
+})
+
+// Coverage: each tool saveslot 0.5 serves is named in a skill, so the agent knows when to use it, or
+// is listed here with the reason no skill needs to name it. A tool added to TOOLS_0_5 fails this
+// until a skill teaches it or it is listed.
+const NOT_IN_SKILLS = new Map([])
+
+test('each tool of saveslot 0.5 is named in a skill, or listed with the reason it need not be', () => {
+  const skills = [skill, tracking, review].join('\n')
+  for (const name of TOOLS_0_5) {
+    if (NOT_IN_SKILLS.has(name)) {
+      assert.ok(NOT_IN_SKILLS.get(name).length > 0, `${name}: give the reason`)
+      continue
+    }
+    assert.match(skills, new RegExp(`\`${name}\``), `${name} is in no skill and not listed in NOT_IN_SKILLS`)
+  }
+  for (const name of NOT_IN_SKILLS.keys()) assert.ok(TOOLS_0_5.has(name), `${name} is not a saveslot 0.5 tool`)
+})
+
+test('connected data sources: linked tables in one slot_change, told afterwards, connect_at for the rest', () => {
+  assert.match(skill, /add all of its tables to that slot as linked tables in one `slot_change`/)
+  assert.match(skill, /copying each table's `link` as `channel_tables` gives it/)
+  assert.match(skill, /then say what you added/)
+  assert.match(skill, /each with its `connect_at` page/)
+  assert.match(skill, /A connection limited to some slots cannot use them/)
+  assert.match(tracking, /`channel_list`/)
+  assert.match(review, /Linked tables/)
+  for (const [path, text] of [['README.md', /linked tables/], ['README.zh-CN.md', /外部只读表/]]) assert.match(readmes[path], text, path)
 })

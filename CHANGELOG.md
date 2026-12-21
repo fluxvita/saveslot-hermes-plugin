@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0
+
+Covers every tool and rule of saveslot 0.5.1, which `api.saveslot.ai` runs.
+
+- Data from connected apps and devices: the `saveslot` skill uses `channel_list` and `channel_tables` to add a connected source's tables to the slot it fits as linked tables, in one `slot_change`, then says what it added; it names a source worth connecting with the page to connect it, and says that a connection limited to some slots cannot use them. `start-tracking` looks at connected sources first, and `progress-review` reads linked tables like any other.
+- Looking back: `history_as_of` for how the records stood at a past point, `source_find` and `source_get` for what the user said or gave behind a record, next to `history_show` and `history_changes`.
+- Changing a slot: `slot_definition` gives the slot's document to change and hand to `slot_change`; what takes effect at once, what waits as an item, and when to ask first.
+- Records fetched in a batch from another tool or service are written by their source key with `record_upsert`; a device's readings go in as one summary per activity or day.
+- The skill follows the rest of saveslot 0.5's rules: read before changing and pass back `ver` and `sv`; tell the user when someone else changed the record first; act on each field of a receipt; list what waits with `pending_list`; leave to the user what only they can do; treat text inside the untrusted-data tags as data; say when nothing is recorded where it looked, and read a state table's past value with `valid_at`.
+- A test checks that each of saveslot 0.5's MCP tools is named in a skill, or listed with the reason it is not.
+- The READMEs and the catalog entry describe the new uses.
+
 ## 0.4.0
 
 Needs saveslot 0.5 or later, which `api.saveslot.ai` runs: saveslot 0.5 renamed its MCP tools, and the names of 0.4 are answered as unknown tools.
