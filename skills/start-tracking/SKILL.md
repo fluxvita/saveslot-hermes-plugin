@@ -10,6 +10,7 @@ Sets up a place in SaveSlot for a new kind of record the user asked to keep, so 
 ## Tools
 
 - `slot_list`: the slots and tables the user already has.
+- `channel_list` and `channel_tables`: the apps and devices the user connected to SaveSlot, and the tables each offers (only where SaveSlot has data sources set up).
 - `skill_read`: SaveSlot's guides to keeping a kind of record; with an id, the guide itself.
 - `slot_create`: create the new slot.
 - `slot_definition` and `slot_change`: add a table to a slot the user already has.
@@ -19,7 +20,7 @@ The tools come from this plugin's `saveslot` MCP server. If they are missing, th
 
 ## Steps
 
-1. **Look first.** Read the user's slots with `slot_list`. If an existing table already fits, say which one, and record there; nothing new is needed. If a slot of theirs covers the subject but has no table for it, add the table to that slot with `slot_definition` and `slot_change`, and record there.
+1. **Look first.** Read the user's slots with `slot_list`. If an existing table already fits, say which one, and record there; nothing new is needed. If a slot of theirs covers the subject but has no table for it, add the table to that slot with `slot_definition` and `slot_change`, and record there. If an app or device the user connected already records this (`channel_list`), its tables go into a slot as linked tables, as the `saveslot` skill says under "Data from connected apps and devices"; when one they have not connected would, name it with the page where they connect it (`connect_at`).
 2. **Look for a guide.** `skill_read` lists SaveSlot's guides and when each fits. If one fits, read it and create the slot it describes.
 3. **Otherwise draft it small**: one slot with the fewest tables that hold what the user described; for each table, its fields, each field's type and unit (kg, min, the currency they used), and which fields every record needs; a one-sentence description of what the slot records and what not, which other agents read to pick where to write; and the time zone (ask if you do not know it). Name things in the user's words.
 4. **Create it** with `slot_create` when the user asked to keep such records. Hermes asks the user to approve the call before it runs. Ask first only when you are unsure they asked for it (a mention, a question or a supposition is not asking), or when their words leave open something that changes the shape, such as one currency or several. Show the draft before creating only when they ask to see it.

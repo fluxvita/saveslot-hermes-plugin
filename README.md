@@ -11,6 +11,8 @@ Ask about your own numbers and progress, get reviews and plans built on your own
 - Ask about your own records: "what did I spend on food this month?", "when did I last run?".
 - Get a review or a plan built on them: a monthly spending review against your budget, a training plan from last month's workouts.
 - Record, correct or undo entries by saying what happened.
+- Look back: who changed a record and what it was before, how your records stood on a past day, what changed since you last looked, and what you said that a record rests on.
+- Bring in data from apps and devices you connected to SaveSlot: Hermes adds their tables to the slot they fit, read-only and kept up to date by the source, and suggests a source worth connecting with the page to connect it.
 - Start tracking something new: ask, and Hermes sets up the tables and fields (from one of SaveSlot's guides when one fits), then tells you what it created.
 
 Example prompts:
@@ -20,6 +22,8 @@ Example prompts:
 - "Give me a weekly review of my training."
 - "I want to start tracking my blood pressure."
 - "The 38 for lunch yesterday was wrong, it was 42."
+- "What changed in my budget since last week?"
+- "I've connected my phone's health data to SaveSlot."
 
 ## What the plugin adds
 
@@ -72,6 +76,9 @@ Then start a new session and ask, for example, "what did I spend on food this mo
 - **Records** what you ask it to record or correct, and a new fact you mention that fits one of your tables. Hermes asks you to approve each write before it runs: once, for this session, or always, tool by tool. Since the server is untrusted, Hermes asks the same way before reads: it does not take a server's word that a tool only reads. In unattended runs (cron, a gateway with no one to ask) SaveSlot calls are refused. The reply says in one line what was recorded, so you can have it changed or undone.
 - **In group chats** and anywhere else other people can read the replies, it uses SaveSlot only when you ask for it there.
 - **Never records** what you only ask about, suppose or chat about, or what it inferred and you did not say.
+- **Answers how a record came to be**: its history (who changed what, and when), how it stood at a past point, and the words or files it came from.
+- **Brings in connected data**: when an app or device you connected to SaveSlot fits one of your slots, it adds that source's tables there as linked tables (read-only, kept up to date by the source) and tells you what it added; a connection limited to some slots cannot. Records it fetched from another tool or service in a batch are written by their source key, so bringing the same ones in again changes nothing.
+- **Changes a table** you ask to change (a new field, a rename, a new description) and says what changed; a rename or a dropped table waits for your confirmation.
 - **Creates new tables** when you ask to keep a new kind of record, then tells you the tables, fields and units it created; it asks first only when unsure you asked. Ask to see a draft first if you want one.
 - **Removes** in three ways: a record you name as wrong is revoked (its history kept); "undo that change" takes back one write; "forget what I told you" shows what deleting those words would remove, and deletes only once you agree to that, with 24 hours to cancel. There is no bulk delete: it revokes only entries you name. To clear a table or your whole account, use https://app.saveslot.ai.
 
