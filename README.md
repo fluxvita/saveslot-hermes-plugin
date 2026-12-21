@@ -11,7 +11,7 @@ Ask about your own numbers and progress, get reviews and plans built on your own
 - Ask about your own records: "what did I spend on food this month?", "when did I last run?".
 - Get a review or a plan built on them: a monthly spending review against your budget, a training plan from last month's workouts.
 - Record, correct or undo entries by saying what happened.
-- Start tracking something new: Hermes drafts the tables and fields, and creates them once you agree.
+- Start tracking something new: ask, and Hermes sets up the tables and fields (from one of SaveSlot's guides when one fits), then tells you what it created.
 
 Example prompts:
 
@@ -25,9 +25,9 @@ Example prompts:
 
 The plugin is an [Agent Plugins v1](https://agent-plugins.org) package, which Hermes installs like any plugin. It adds:
 
-- the SaveSlot MCP server (`https://api.saveslot.ai/mcp`, streamable HTTP), whose tools appear as `mcp__saveslot__saveslot_*`;
+- the SaveSlot MCP server (`https://api.saveslot.ai/mcp`, streamable HTTP), whose tools appear as `mcp__saveslot__*` (for example `mcp__saveslot__record_read`), the tool names of saveslot 0.5 and later;
 - a `saveslot:saveslot` skill that tells the agent when SaveSlot fits, when to read, and when to record;
-- a `saveslot:start-tracking` skill that sets up a new kind of record with your agreement, and a `saveslot:progress-review` skill that builds a review or plan on your records, only reading.
+- a `saveslot:start-tracking` skill that sets up a new kind of record when you ask for one, and a `saveslot:progress-review` skill that builds a review or plan on your records, only reading.
 
 You need a SaveSlot account: create one free at https://saveslot.ai when you sign in.
 
@@ -52,28 +52,28 @@ hermes mcp add saveslot --url https://api.saveslot.ai/mcp --auth oauth
 hermes config set mcp_servers.saveslot.trust untrusted
 ```
 
-A browser page opens: sign in to SaveSlot (or create a free account) and choose what Hermes may do. Hermes keeps the sign-in and refreshes it. Your `mcp_servers.saveslot` entry takes the place of the package's server, and with it the package's `trust: untrusted`; the second command puts it back, so Hermes still asks before each write. The skill stays. If the browser is on another device, use `hermes mcp login saveslot --flow device` and enter the code it shows on any device.
+A browser page opens: sign in to SaveSlot (or create a free account) and choose what Hermes may do: read, record, create slots, delete records, among the permissions the page lists. Hermes keeps the sign-in and refreshes it. Your `mcp_servers.saveslot` entry takes the place of the package's server, and with it the package's `trust: untrusted`; the second command puts it back, so Hermes still asks before each write. The skill stays. If the browser is on another device, use `hermes mcp login saveslot --flow device` and enter the code it shows on any device.
 
 **Or use a token.** For a gateway or any machine without a browser, issue a token from the SaveSlot command line:
 
 ```sh
-npm install -g @fluxvita/saveslot@0.2.2
+npm install -g @fluxvita/saveslot
 saveslot login --profile cloud
 saveslot connect http --profile cloud --name "Hermes Agent"
 ```
 
-Save the token it prints in the active profile with `hermes config set SAVESLOT_TOKEN <token>`. The package's server sends it as a bearer header, only to `api.saveslot.ai`. The token can read, record and create tables; add `--scope read` to the `connect` command to let Hermes read only.
+Save the token it prints in the active profile with `hermes config set SAVESLOT_TOKEN <token>`. The package's server sends it as a bearer header, only to `api.saveslot.ai`. The token can read, record and create tables, but not delete records unless you add `--scope +delete`; add `--scope read` instead to let Hermes read only. A connection's name stays taken after it is revoked, so a new token needs a new `--name` (`saveslot connection list` shows the names in use).
 
-Then start a new session and ask, for example, "what did I spend on food this month?". You can see and revoke the connection on the Agents page at https://app.saveslot.ai.
+Then start a new session and ask, for example, "what did I spend on food this month?". You can see and revoke the connection on the My agents page at https://app.saveslot.ai.
 
 ## What the agent does with it
 
 - **Reads** your records when you ask about your own numbers, progress or past, or want a plan or summary built on them.
-- **Records** what you ask it to record or correct, and a new fact you mention that fits one of your tables. Hermes asks you to approve each write before it runs: once, for this session, or always. In unattended runs (cron, a gateway with no one to ask) writes are refused. The reply says in one line what was recorded, so you can have it changed or undone.
+- **Records** what you ask it to record or correct, and a new fact you mention that fits one of your tables. Hermes asks you to approve each write before it runs: once, for this session, or always, tool by tool. Since the server is untrusted, Hermes asks the same way before reads: it does not take a server's word that a tool only reads. In unattended runs (cron, a gateway with no one to ask) SaveSlot calls are refused. The reply says in one line what was recorded, so you can have it changed or undone.
 - **In group chats** and anywhere else other people can read the replies, it uses SaveSlot only when you ask for it there.
 - **Never records** what you only ask about, suppose or chat about, or what it inferred and you did not say.
-- **Creates new tables** only after you agree to the draft it shows you.
-- There is no bulk delete: it undoes only entries you name. To clear a table or your whole account, use https://app.saveslot.ai.
+- **Creates new tables** when you ask to keep a new kind of record, then tells you the tables, fields and units it created; it asks first only when unsure you asked. Ask to see a draft first if you want one.
+- **Removes** in three ways: a record you name as wrong is revoked (its history kept); "undo that change" takes back one write; "forget what I told you" shows what deleting those words would remove, and deletes only once you agree to that, with 24 hours to cancel. There is no bulk delete: it revokes only entries you name. To clear a table or your whole account, use https://app.saveslot.ai.
 
 ## Update or remove
 
@@ -87,7 +87,7 @@ If you added the server for OAuth, remove it too: `hermes mcp remove saveslot`.
 ## Troubleshooting
 
 - **`${SAVESLOT_TOKEN} in url/headers is not set`.** Neither way of connecting is set up: add the server with OAuth, or save `SAVESLOT_TOKEN` with `hermes config set`. Then start a new session.
-- **Calls fail with an authorization error.** The connection was revoked or expired. OAuth: `hermes mcp reauth saveslot`. Token: issue a new one and replace the old value.
+- **Calls fail with an authorization error.** The connection was revoked or expired. OAuth: `hermes mcp reauth saveslot`. Token: issue a new one under a new name and replace the old value.
 - **No `mcp__saveslot__` tools.** Check `hermes plugins list` shows `saveslot` enabled, and that the `mcp` toolset is on for the session.
 
 ## Requirements

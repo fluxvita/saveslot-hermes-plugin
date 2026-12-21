@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0
+
+Needs saveslot 0.5 or later, which `api.saveslot.ai` runs: saveslot 0.5 renamed its MCP tools, and the names of 0.4 are answered as unknown tools.
+
+- The skills and READMEs name the tools of saveslot 0.5 (`slot_list`, `slot_describe`, `record_read`, `record_sql`, `record_write`, `record_undo`, `slot_create`, `slot_change`, `deletion_preview`, `deletion_apply`, `pending_resolve`, `skill_read` and the others), and the READMEs give the tool prefix as `mcp__saveslot__*`. A test checks that every tool a skill or README names is one saveslot 0.5 serves.
+- Starting a new kind of record follows saveslot 0.5's rules: when the user asks to keep it, `start-tracking` looks for one of SaveSlot's guides (`skill_read`), creates the slot, records what the user already gave, then says its tables, fields and units; it asks first only when unsure the user asked, and shows a draft first only when asked to. A fact for a slot the user has with no fitting table gets a new table in that slot.
+- Removing is three requests: a record the user names as wrong is revoked (naming it in a message is the confirmation; an OK to a list is not), "undo that change" is `record_undo`, and "forget what I told you" is `deletion_preview` then, once the user agrees, `deletion_apply`. Still no bulk delete.
+- The skill tells the user in the same reply when an item waits for them, and how each kind is settled.
+- `progress-review` can say what changed since a point with `history_changes`.
+- The READMEs install the SaveSlot command line without pinning an old version, say a revoked connection's name stays taken, name the console page My agents, list the permissions the sign-in page offers, and say that Hermes asks before reads too, since it ignores read-only marks on an untrusted server.
+
 ## 0.3.0
 
 - Two more skills: `start-tracking` sets up a new kind of record (find a fitting table, draft a slot in plain words, create it only after the user agrees, then record what they already said), and `progress-review` builds a review or plan on the user's records (totals from `saveslot_sql`, the period before for comparison, gaps named; it only reads). The `saveslot` skill points to both.
